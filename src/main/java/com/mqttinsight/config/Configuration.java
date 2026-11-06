@@ -43,7 +43,7 @@ public final class Configuration implements Serializable {
         if (SystemInfo.isWindows) {
             userPath = System.getProperty("user.dir");
         } else {
-            userPath = System.getProperty("user.home") + File.separator + "MqttInsight";
+            userPath = System.getProperty("user.home") + File.separator + ".MqttInsight";
         }
         try {
             File confFile = new File(confFilePath());
