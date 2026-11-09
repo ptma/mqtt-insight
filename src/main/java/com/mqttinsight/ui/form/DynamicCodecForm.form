@@ -94,6 +94,12 @@
               <text value="Remove"/>
             </properties>
           </component>
+          <component id="14bca" class="javax.swing.JButton" binding="reloadButton">
+            <constraints/>
+            <properties>
+              <text value="Reload"/>
+            </properties>
+          </component>
         </children>
       </toolbar>
     </children>

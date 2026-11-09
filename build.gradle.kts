@@ -36,7 +36,7 @@ val organization: String = "ptma@163.com"
 val copyrightVal: String = "Copyright (C) ptma@163.com"
 val supportUrl: String = "https://github.com/ptma/mqtt-insight"
 
-val flatlafVersion = "3.7"
+val flatlafVersion = "3.8"
 val javetVersion = "5.0.4"
 val fatJar = false
 
@@ -98,7 +98,7 @@ dependencies {
     implementation("com.miglayout:miglayout-swing:11.3")
 
     implementation("com.fifesoft:rsyntaxtextarea:3.6.2")
-    implementation(files("libs/swing-toast-notifications-1.0.1.jar"))
+    implementation(files("libs/swing-toast-notifications-1.0.4.jar"))
 
     implementation("cn.hutool:hutool-core:5.8.24")
 

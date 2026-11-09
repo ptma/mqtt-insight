@@ -7,6 +7,7 @@ import com.mqttinsight.scripting.ScriptEngine;
 import com.mqttinsight.scripting.ScriptEnginePool;
 import com.mqttinsight.scripting.modules.CodecWrapper;
 import com.mqttinsight.scripting.modules.ToastWrapper;
+import com.mqttinsight.util.Utils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
@@ -46,7 +47,8 @@ public class CodecSupportLoader {
                     }
                 }
             } catch (Exception ex) {
-                log.error(ex.getMessage());
+                Utils.Toast.error(ex.getMessage());
+                log.error(ex.getMessage(), ex);
             }
         });
 

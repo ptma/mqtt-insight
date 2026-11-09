@@ -31,6 +31,7 @@ public class DynamicCodecForm extends JDialog {
     private JButton editButton;
     private JButton removeButton;
     private JXTable codecsTable;
+    private JButton reloadButton;
     private CodecTableModel codecTableModel;
 
     public static void open() {
@@ -68,6 +69,7 @@ public class DynamicCodecForm extends JDialog {
         LangUtil.buttonText(addButton, "&New");
         LangUtil.buttonText(editButton, "&Edit");
         LangUtil.buttonText(removeButton, "&Remove");
+        LangUtil.buttonText(reloadButton, "Re&load");
 
         codecTableModel = new CodecTableModel();
         codecsTable.setModel(codecTableModel);
@@ -84,6 +86,7 @@ public class DynamicCodecForm extends JDialog {
             int selectedRow = codecsTable.getSelectedRow();
             editButton.setEnabled(selectedRow >= 0);
             removeButton.setEnabled(selectedRow >= 0);
+            reloadButton.setEnabled(selectedRow >= 0);
         });
 
         // Buttons
@@ -102,6 +105,9 @@ public class DynamicCodecForm extends JDialog {
         removeButton.setIcon(Icons.REMOVE);
         removeButton.setEnabled(false);
         removeButton.addActionListener(this::removeAction);
+        reloadButton.setIcon(Icons.REFRESH);
+        reloadButton.setEnabled(false);
+        reloadButton.addActionListener(this::reloadAction);
     }
 
     private void loadCodecsFromConfiguration() {
@@ -130,6 +136,7 @@ public class DynamicCodecForm extends JDialog {
                     codecTableModel.addRow(newItem);
                     codecTableModel.fireTableDataChanged();
                     MainWindowForm.instance().fireCodecsChanged();
+                    Utils.Toast.success(LangUtil.format("CodecLoaded", newItem.getName()));
                     return true;
                 } catch (Exception ex) {
                     Utils.Toast.error(ex.getMessage());
@@ -167,6 +174,7 @@ public class DynamicCodecForm extends JDialog {
                         Configuration.instance().changed();
                         codecTableModel.fireTableDataChanged();
                         MainWindowForm.instance().fireCodecsChanged();
+                        Utils.Toast.success(LangUtil.format("CodecLoaded", newItem.getName()));
                         return true;
                     } catch (Exception ex) {
                         Utils.Toast.error(ex.getMessage());
@@ -187,6 +195,31 @@ public class DynamicCodecForm extends JDialog {
             CodecSupports.instance().remove(selItem.getName());
             Configuration.instance().getDynamicCodecs().remove(selItem);
             MainWindowForm.instance().fireCodecsChanged();
+        }
+    }
+
+    private void reloadAction(ActionEvent e) {
+        int selectedRow = codecsTable.getSelectedRow();
+        if (selectedRow >= 0) {
+            int modelRowIndex = codecsTable.convertRowIndexToModel(selectedRow);
+            DynamicCodec selItem = codecTableModel.getRow(modelRowIndex);
+            DynamicCodecSupport codecSupport = CodecSupports.instance().getDynamicByName(selItem.getType());
+            if (codecSupport == null) {
+                Utils.Toast.error(LangUtil.format("NoCodec", selItem.getType()));
+            } else {
+                try {
+                    DynamicCodecSupport dynamicInstance = codecSupport.newDynamicInstance(selItem.getName(), selItem.getSchemaFile(), selItem.getMappings());
+                    // Register a new instance and replace the old one
+                    CodecSupports.instance().register(dynamicInstance);
+                    Configuration.instance().changed();
+                    codecTableModel.fireTableDataChanged();
+                    MainWindowForm.instance().fireCodecsChanged();
+                    Utils.Toast.success(LangUtil.format("CodecLoaded", selItem.getName()));
+                } catch (Exception ex) {
+                    Utils.Toast.error(ex.getMessage());
+                    log.error(ex.getMessage(), ex);
+                }
+            }
         }
     }
 
@@ -234,6 +267,9 @@ public class DynamicCodecForm extends JDialog {
         removeButton = new JButton();
         removeButton.setText("Remove");
         toolBar1.add(removeButton);
+        reloadButton = new JButton();
+        reloadButton.setText("Reload");
+        toolBar1.add(reloadButton);
     }
 
     /**

@@ -7,3 +7,4 @@ com.mqttinsight.codec.impl.AvroCodecSupport
 com.mqttinsight.codec.impl.HessianCodecSupport
 com.mqttinsight.codec.impl.Hessian2CodecSupport
 com.mqttinsight.codec.impl.KryoCodecSupport
+com.mqttinsight.codec.impl.BinaryTemplateCodecSupport
