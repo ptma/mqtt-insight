@@ -172,8 +172,8 @@ class BinaryTemplateAttributesTest {
 
         Map<String, Object> head = map(template.decode(bytes(0x02, 0x01, 0xAB)).get("head"));
         // Sixteen bit field keeps four digits, the byte keeps two
-        Assertions.assertEquals("0x0102", head.get("version"));
-        Assertions.assertEquals("0xAB", head.get("crc"));
+        Assertions.assertEquals("0102", head.get("version"));
+        Assertions.assertEquals("AB", head.get("crc"));
     }
 
     // ------------------------------------------------------------------
@@ -188,7 +188,7 @@ class BinaryTemplateAttributesTest {
             "uint plain;");
 
         Map<String, Object> root = template.decode(bytes(0x02, 0x01, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00));
-        Assertions.assertEquals("0x00000102", root.get("version"));
+        Assertions.assertEquals("00000102", root.get("version"));
         // Fields without the attribute keep the numeric form
         Assertions.assertEquals(10L, root.get("plain"));
     }
@@ -204,11 +204,11 @@ class BinaryTemplateAttributesTest {
             "uchar dh <format=decimalhex>;");
 
         Map<String, Object> root = template.decode(bytes(0xFF, 8, 5, 42, 255));
-        Assertions.assertEquals("0xFF", root.get("h"));
+        Assertions.assertEquals("FF", root.get("h"));
         Assertions.assertEquals("010", root.get("o"));
         Assertions.assertEquals("0b00000101", root.get("b"));
         Assertions.assertEquals(42L, root.get("d"));
-        Assertions.assertEquals("255 (0xFF)", root.get("dh"));
+        Assertions.assertEquals("255 [FF]", root.get("dh"));
     }
 
     @Test
@@ -219,7 +219,7 @@ class BinaryTemplateAttributesTest {
             "ushort ids[len] <format=hex>;");
 
         List<Object> ids = list(template.decode(bytes(2, 0x01, 0x00, 0xFF, 0x00)).get("ids"));
-        Assertions.assertEquals(List.of("0x0001", "0x00FF"), ids);
+        Assertions.assertEquals(List.of("0001", "00FF"), ids);
     }
 
     @Test
@@ -231,7 +231,7 @@ class BinaryTemplateAttributesTest {
             "uchar doubled;");
 
         Map<String, Object> root = template.decode(bytes(5, 10));
-        Assertions.assertEquals("0x05", root.get("raw"));
+        Assertions.assertEquals("05", root.get("raw"));
         Assertions.assertEquals(10L, root.get("doubled"));
     }
 

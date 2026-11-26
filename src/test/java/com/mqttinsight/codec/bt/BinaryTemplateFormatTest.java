@@ -47,10 +47,10 @@ class BinaryTemplateFormatTest {
             "int64 l <format=hex>;");
 
         Map<String, Object> root = template.decode(bytes(1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0));
-        Assertions.assertEquals("0x01", root.get("b"));
-        Assertions.assertEquals("0x0001", root.get("s"));
-        Assertions.assertEquals("0x00000001", root.get("i"));
-        Assertions.assertEquals("0x0000000000000001", root.get("l"));
+        Assertions.assertEquals("01", root.get("b"));
+        Assertions.assertEquals("0001", root.get("s"));
+        Assertions.assertEquals("00000001", root.get("i"));
+        Assertions.assertEquals("0000000000000001", root.get("l"));
     }
 
     @Test
@@ -62,9 +62,9 @@ class BinaryTemplateFormatTest {
             "uint i <format=hex>;");
 
         Map<String, Object> root = template.decode(bytes(0xAB, 0xCD, 0x00, 0xEF, 0x00, 0x00, 0x00));
-        Assertions.assertEquals("0xAB", root.get("b"));
-        Assertions.assertEquals("0x00CD", root.get("s"));
-        Assertions.assertEquals("0x000000EF", root.get("i"));
+        Assertions.assertEquals("AB", root.get("b"));
+        Assertions.assertEquals("00CD", root.get("s"));
+        Assertions.assertEquals("000000EF", root.get("i"));
     }
 
     @Test
@@ -76,9 +76,9 @@ class BinaryTemplateFormatTest {
             "int32 i <format=hex>;");
 
         Map<String, Object> root = template.decode(bytes(0xC6, 0x3A, 0xFF, 0x3A, 0xFF, 0xFF, 0xFF));
-        Assertions.assertEquals("0xC6", root.get("b"));
-        Assertions.assertEquals("0xFF3A", root.get("s"));
-        Assertions.assertEquals("0xFFFFFF3A", root.get("i"));
+        Assertions.assertEquals("C6", root.get("b"));
+        Assertions.assertEquals("FF3A", root.get("s"));
+        Assertions.assertEquals("FFFFFF3A", root.get("i"));
         // The raw value stays signed, only the display is unsigned
         Assertions.assertTrue(root.get("b") instanceof String);
     }
@@ -89,7 +89,7 @@ class BinaryTemplateFormatTest {
             "LittleEndian();",
             "ushort code <format=hex>;");
 
-        Assertions.assertEquals("0xDEAD", template.decode(bytes(0xAD, 0xDE)).get("code"));
+        Assertions.assertEquals("DEAD", template.decode(bytes(0xAD, 0xDE)).get("code"));
     }
 
     @Test
@@ -143,8 +143,8 @@ class BinaryTemplateFormatTest {
             "ushort ids[2] <format=hex>;");
 
         Map<String, Object> root = template.decode(bytes(0x05, 0x00, 0x01, 0x00, 0xFF, 0x00));
-        Assertions.assertEquals("0x0005", map(root.get("head")).get("type"));
-        Assertions.assertEquals(List.of("0x0001", "0x00FF"), list(root.get("ids")));
+        Assertions.assertEquals("0005", map(root.get("head")).get("type"));
+        Assertions.assertEquals(List.of("0001", "00FF"), list(root.get("ids")));
     }
 
     @Test
@@ -156,8 +156,8 @@ class BinaryTemplateFormatTest {
             "uchar second;");
 
         Map<String, Object> root = template.decode(bytes(0x01, 0x00, 0x0F));
-        Assertions.assertEquals("0x0001", root.get("first"));
-        Assertions.assertEquals("0x0F", root.get("second"));
+        Assertions.assertEquals("0001", root.get("first"));
+        Assertions.assertEquals("0F", root.get("second"));
     }
 
     @Test
@@ -168,7 +168,7 @@ class BinaryTemplateFormatTest {
             "byte negated;");
 
         Map<String, Object> root = template.decode(bytes(0xC6, 0x3A));
-        Assertions.assertEquals("0xC6", root.get("raw"));
+        Assertions.assertEquals("C6", root.get("raw"));
         // The next field is read normally, the formatted display did not disturb the stream
         Assertions.assertEquals(0x3A, ((Number) root.get("negated")).intValue());
     }

@@ -198,7 +198,7 @@ class BinaryTemplateCharTest {
 
         Map<String, Object> root = template.decode(bytes('A', 0x41));
         Assertions.assertEquals("A", root.get("letter"));
-        Assertions.assertEquals("0x41", root.get("code"));
+        Assertions.assertEquals("41", root.get("code"));
     }
 
     @Test
