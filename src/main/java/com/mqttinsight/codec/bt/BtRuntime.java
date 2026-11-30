@@ -34,6 +34,8 @@ final class BtRuntime {
     private final List<Scope> scopes = new ArrayList<>();
     private final Map<String, Long> constants = new LinkedHashMap<>();
     private final Map<String, BtFunctionDef> functions;
+    /** Values visible to {@code GetEnv} / {@code SetEnv}, injected by the caller. */
+    private final Map<String, String> environment = new LinkedHashMap<>();
 
     /** Nesting depth of template function calls, see {@link #invokeFunction}. */
     private int callDepth;
@@ -101,6 +103,50 @@ final class BtRuntime {
 
     void registerConstants(Map<String, Long> values) {
         constants.putAll(values);
+    }
+
+    /**
+     * Install the environment variables readable by {@code GetEnv}.
+     * <p>The values are copied, so a decode never writes back into the map owned by the caller and
+     * an immutable map is accepted.</p>
+     *
+     * @param values variable name to value, {@code null} means no variables
+     */
+    void setEnvironment(Map<String, String> values) {
+        environment.clear();
+        if (values != null) {
+            values.forEach((key, value) -> {
+                if (key != null) {
+                    environment.put(key, value == null ? "" : value);
+                }
+            });
+        }
+    }
+
+    /**
+     * Read an argument as text: {@code char[]} members arrive as a string, a numeric array is
+     * decoded byte by byte, everything else falls back to {@code String.valueOf}.
+     */
+    private static String text(Object value) {
+        if (value == null) {
+            return "";
+        }
+        if (value instanceof String string) {
+            return string;
+        }
+        if (value instanceof List<?> list) {
+            StringBuilder text = new StringBuilder(list.size());
+            for (Object item : list) {
+                long code = BtExpr.asLong(item) & 0xFF;
+                if (code == 0) {
+                    // C string semantics: the array ends at the first null byte
+                    break;
+                }
+                text.append((char) code);
+            }
+            return text.toString();
+        }
+        return String.valueOf(value);
     }
 
     // ------------------------------------------------------------------
@@ -291,6 +337,14 @@ final class BtRuntime {
             case "Printf", "Print" -> {
                 log(args.isEmpty() ? "" : String.valueOf(args.get(0)));
                 yield null;
+            }
+            // Environment variables injected by the caller, mirroring the -e option of 010 Editor
+            case "GetEnv" -> args.isEmpty() ? "" : environment.getOrDefault(text(args.get(0)), "");
+            case "SetEnv" -> {
+                if (args.size() >= 2) {
+                    environment.put(text(args.get(0)), text(args.get(1)));
+                }
+                yield 1L;
             }
             case "SPrintf" -> throw BtParseException.at(line,
                 "SPrintf needs the destination variable, it cannot be evaluated as a plain call");

@@ -16,6 +16,8 @@ import java.util.Map;
  * <pre>{@code
  * BinaryTemplate template = BinaryTemplate.load(new File("some.bt"));
  * Map<String, Object> decoded = template.decode(payload);
+ * // Environment variables, readable from the template through GetEnv("NAME")
+ * Map<String, Object> withEnv = template.decode(payload, Map.of("PROTOCOL", "v2"));
  * }</pre>
  *
  * @author ptma
@@ -91,12 +93,35 @@ public final class BinaryTemplate {
      * @return ordered map of template variables, nested structs become maps and arrays become lists
      */
     public Map<String, Object> decode(byte[] payload) {
-        return decode(payload, littleEndianByDefault);
+        return decode(payload, littleEndianByDefault, null);
     }
 
     public Map<String, Object> decode(byte[] payload, boolean littleEndian) {
+        return decode(payload, littleEndian, null);
+    }
+
+    /**
+     * Decode with a set of environment variables, the counterpart of {@code -e NAME=VALUE} on the
+     * 010 Editor command line. Templates read them through {@code GetEnv("NAME")}.
+     *
+     * @param payload     message payload
+     * @param environment variable name to value, {@code null} for none
+     */
+    public Map<String, Object> decode(byte[] payload, Map<String, String> environment) {
+        return decode(payload, littleEndianByDefault, environment);
+    }
+
+    /**
+     * Decode with both an explicit endianness and a set of environment variables.
+     *
+     * @param payload     message payload
+     * @param littleEndian first guess for fields read before the template states an endianness
+     * @param environment variable name to value, {@code null} for none
+     */
+    public Map<String, Object> decode(byte[] payload, boolean littleEndian, Map<String, String> environment) {
         BtRuntime runtime = new BtRuntime(payload, littleEndian, structs, enums, functions);
         runtime.registerConstants(constants);
+        runtime.setEnvironment(environment);
         try {
             body.exec(runtime);
         } catch (BtRuntime.ReturnSignal signal) {
